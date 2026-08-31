@@ -73,6 +73,5 @@ func FromContext(ctx context.Context) *zap.SugaredLogger {
 	if l != nil {
 		return l.(*zap.SugaredLogger)
 	}
-
 	return global
 }
