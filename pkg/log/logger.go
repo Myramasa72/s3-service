@@ -52,6 +52,18 @@ func SetLogger(l *zap.SugaredLogger) {
 	global = l
 }
 
+// метод Fatal для логирования и выхода
+func Fatal(args ...interface{}) {
+	global.Error(args...)
+	os.Exit(1)
+}
+
+// метод Fatalf для логирования с форматированием и выхода
+func Fatalf(format string, args ...interface{}) {
+	global.Errorf(format, args...)
+	os.Exit(1)
+}
+
 func WithTraceID(ctx context.Context, logger *zap.SugaredLogger) *zap.SugaredLogger {
 	sc := trace.SpanContextFromContext(ctx)
 
@@ -73,5 +85,6 @@ func FromContext(ctx context.Context) *zap.SugaredLogger {
 	if l != nil {
 		return l.(*zap.SugaredLogger)
 	}
+
 	return global
 }

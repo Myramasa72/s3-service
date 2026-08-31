@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -13,34 +14,37 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatalf("Fatal error: %v", err)
+	}
+}
+
+func run() error {
 	logger := log.NewStdOut(nil)
 	log.SetLogger(logger)
 
 	cfg, err := config.Load()
 	if err != nil {
-		logger.Errorf("Failed to load config: %v", err)
-		os.Exit(1)
+		return fmt.Errorf("load config: %w", err)
 	}
 
 	client, err := minio.NewClient(cfg)
 	if err != nil {
-		logger.Errorf("Failed to create MinIO client: %v", err)
-		os.Exit(1)
+		return fmt.Errorf("create MinIO client: %w", err)
 	}
 	defer client.Close()
 
 	ctx := context.Background()
 
 	if err := client.CreateBucket(ctx); err != nil {
-		logger.Errorf("Failed to create bucket: %v", err)
-		os.Exit(1)
+		return fmt.Errorf("create bucket: %w", err)
 	}
 
 	uploadService := service.NewUploadService(client)
 
 	inputDir := "./images/originals"
 	if err := uploadService.UploadDirectory(ctx, inputDir); err != nil {
-		logger.Errorf("Failed to upload directory: %v", err)
+		return fmt.Errorf("upload directory: %w", err)
 	}
 
 	logger.Info("Upload completed")
@@ -50,4 +54,5 @@ func main() {
 	<-quit
 
 	logger.Info("Shutting down...")
+	return nil
 }
